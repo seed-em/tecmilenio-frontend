@@ -1,0 +1,148 @@
+# Define el job de Renovate (schedule) y el análisis de SonarQube self-hosted,
+# mismo patrón ya probado en tecmilenio-backend.
+
+# sonarqube-check: análisis estático contra instancia self-hosted (Community Edition).
+# CE no soporta branch analysis ni MR decoration (features Developer+), por lo que
+# no aplica un modelo por-push/por-MR: se ejecuta vía GitLab Schedule (trigger source
+# "schedule") apuntado a develop, evitando N análisis/día por el volumen de commits.
+#
+# Discriminador requerido: la Schedule debe declarar la variable propia
+# SONARQUBE_SCHEDULE=true. $CI_PIPELINE_SOURCE == "schedule" no basta como
+# condición porque la Schedule de Renovate emite el mismo pipeline source;
+# sin este discriminador ambos jobs se ejecutarían en cualquiera de las dos Schedules
+# (bug real encontrado y corregido en tecmilenio-backend).
+#
+# Variables de proyecto requeridas (Settings > CI/CD > Variables, scope "All", sin
+# flag Protected mientras develop no sea protected branch — si no, no se inyectan
+# y el scanner cae a su target por defecto, SonarQube Cloud, exigiendo sonar.organization):
+#   - SONAR_TOKEN: Project Analysis Token (My Account > Security > Generate Tokens). Masked.
+#   - SONAR_HOST_URL: https://sonar.seedcloud.net
+
+# semgrep-report: taint analysis real (SQLi, XSS, etc.) que SonarQube Community
+# Build no tiene, convertido a formato Generic Issue Import de Sonar
+# (sonar.externalIssuesReportPaths, feature de Community Edition).
+#
+# A diferencia del backend (Drupal), aquí no hace falta la doble pasada con
+# --scan-unknown-extensions: .ts/.tsx/.js/.jsx ya son reconocidas nativamente por
+# Semgrep, así que un solo escaneo con los 4 configs basta.
+#
+# entrypoint: [""] — la imagen semgrep/semgrep tiene ENTRYPOINT ["semgrep"] fijo;
+# sin overridearlo, GitLab Runner intenta correr el script vía `sh -c` y termina
+# invocando `semgrep sh`, que falla (mismo bug real ya encontrado en tecmilenio-backend
+# con sonar-scanner-cli y gitleaks).
+semgrep-report:
+  stage: build
+  tags:
+    - docker
+  image:
+    name: semgrep/semgrep:latest
+    entrypoint: [""]
+  script:
+    - semgrep --config=p/javascript --config=p/typescript --config=p/react --config=p/security-audit --config=p/owasp-top-ten --json --output=semgrep-report.json --exclude=node_modules --exclude=.next --exclude=out . || true
+    - python3 scripts/sonar-generic-issues-semgrep.py semgrep-report.json > sonar-external-issues-semgrep.json
+    - cat sonar-external-issues-semgrep.json
+  artifacts:
+    paths:
+      - sonar-external-issues-semgrep.json
+    expire_in: 1 day
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SONARQUBE_SCHEDULE == "true"'
+
+# gitleaks-report: secretos commiteados en texto plano en cualquier parte del repo
+# (a diferencia del backend, aquí no hay un equivalente a config/sync — prácticamente
+# todo el árbol es código propio — así que se escanea la raíz completa).
+#
+# Cadencia distinta al resto de este archivo, deliberadamente: corre en cada push,
+# no solo en el schedule de Sonar. Un secreto expuesto merece bloquear el pipeline
+# de inmediato, no esperar hasta la corrida nocturna.
+#
+# El JSON nativo de gitleaks trae el secreto en texto plano en "Secret"/"Match".
+# scripts/sonar-generic-issues-gitleaks.py lo redacta antes de convertir a formato
+# Sonar; el reporte nativo se borra después de convertir para que nunca quede
+# publicado como artifact (ni el log del job lo imprime).
+#
+# allow_failure: true — así un leak real no bloquea a sonarqube-check vía needs
+# (se sigue viendo el resto del análisis nocturno), pero el job igual queda marcado
+# en rojo/warning en el pipeline, visible, no silenciado.
+#
+# apk add python3 — la imagen zricethezav/gitleaks es Alpine sin python3
+# preinstalado, necesario para el script de conversión (bug real encontrado y
+# corregido en tecmilenio-backend: "python3: command not found").
+# entrypoint: [""] — mismo motivo que semgrep-report (ENTRYPOINT ["gitleaks"] fijo).
+gitleaks-report:
+  stage: build
+  tags:
+    - docker
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  allow_failure: true
+  script:
+    - apk add --no-cache python3
+    - GITLEAKS_EXIT=0
+    - gitleaks detect --source=. --no-git --report-format=json --report-path=gitleaks-report.json --exit-code=1 || GITLEAKS_EXIT=1
+    - python3 scripts/sonar-generic-issues-gitleaks.py gitleaks-report.json > sonar-external-issues-gitleaks.json
+    - rm -f gitleaks-report.json
+    - cat sonar-external-issues-gitleaks.json
+    - exit $GITLEAKS_EXIT
+  artifacts:
+    paths:
+      - sonar-external-issues-gitleaks.json
+    expire_in: 1 day
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SONARQUBE_SCHEDULE == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+sonarqube-check:
+  stage: test
+  tags:
+    - docker
+  needs:
+    - semgrep-report
+    - job: gitleaks-report
+      artifacts: true
+      optional: true
+  image:
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  cache:
+    key: "sonar-cache"
+    paths:
+      - .sonar/cache
+  script:
+    # Guard explícito: sin esto, una variable no inyectada (scope/Protected mal
+    # configurado) falla silenciosamente contra SonarQube Cloud en vez de abortar
+    # con causa raíz identificable.
+    - 'test -n "$SONAR_HOST_URL" || (echo "SONAR_HOST_URL vacía, revisa CI/CD Variables" && exit 1)'
+    - 'test -n "$SONAR_TOKEN" || (echo "SONAR_TOKEN vacía, revisa CI/CD Variables" && exit 1)'
+    - sonar-scanner -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN" -Dsonar.externalIssuesReportPaths=sonar-external-issues-semgrep.json,sonar-external-issues-gitleaks.json
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SONARQUBE_SCHEDULE == "true"'
+
+# Job de Renovate, disparado por un GitLab CI/CD Schedule (Settings > CI/CD > Schedules).
+# Discriminador simétrico al de sonarqube-check: requiere RENOVATE_SCHEDULE=true
+# en la Schedule existente de Renovate (antes bastaba con CI_PIPELINE_SOURCE ==
+# "schedule", pero ahora que hay una segunda Schedule para Sonar, ambas emiten el
+# mismo pipeline source y dispararían los jobs de la otra sin este discriminador).
+renovate:
+  image: renovate/renovate:latest
+  tags:
+    - docker
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $RENOVATE_SCHEDULE == "true"'
+  script:
+    - renovate
+  variables:
+    RENOVATE_PLATFORM: gitlab
+    RENOVATE_ENDPOINT: "https://labs.seed.com.co/api/v4/" # ajustar si el puerto/host HTTPS difiere del SSH (2424)
+    # RENOVATE_TOKEN NO se declara aquí: ya es una CI/CD variable de proyecto
+    # (Settings > CI/CD > Variables) y se inyecta directo al entorno del job.
+    # Declararla como "$RENOVATE_TOKEN" en este bloque es autorreferencial y
+    # GitLab la deja sin expandir (llega el literal "$RENOVATE_TOKEN").
+    RENOVATE_AUTODISCOVER: "false"
+    RENOVATE_REPOSITORIES: '["tecmilenio/frontend"]'
+    LOG_LEVEL: info

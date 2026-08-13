@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "baseBranches": ["develop"],
+  "timezone": "America/Mexico_City",
+  "labels": ["dependencies"],
+  "dependencyDashboard": true,
+  "dependencyDashboardApproval": true,
+  "osvVulnerabilityAlerts": true,
+  "dependencyDashboardOSVVulnerabilitySummary": "all",
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
+  "commitMessageExtra": "from {{currentVersion}} to {{newVersion}}{{#if isVulnerabilityAlert}} 🔒 SECURITY{{/if}}{{#if sourceUrl}} — {{sourceUrl}}{{/if}}"
+}

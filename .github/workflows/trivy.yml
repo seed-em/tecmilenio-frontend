@@ -1,0 +1,127 @@
+name: Trivy Security Scan
+
+# Escaneo de vulnerabilidades con Trivy (https://github.com/aquasecurity/trivy-action),
+# independiente de SonarQube Cloud (sonarcloud.yml) y del análisis self-hosted en
+# .gitlab-ci.yml. Cubre tres capas:
+#   - fs:     dependencias de package-lock.json (npm)
+#   - config: misconfiguraciones del Dockerfile
+#   - image:  paquetes de SO/runtime en la imagen final ya construida
+#
+# Cada job sube el reporte completo (todas las severidades) a Security > Code
+# scanning para visibilidad histórica, y además corre un segundo escaneo que
+# falla el job si encuentra hallazgos CRITICAL o HIGH (bloquea el pipeline).
+on:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: read
+  # actions: read requerido por github/codeql-action/upload-sarif para su
+  # llamada interna de telemetría (GET /actions/runs/{run_id}); sin esto el
+  # step falla con "Resource not accessible by integration".
+  actions: read
+
+jobs:
+  trivy-fs:
+    name: Trivy - Filesystem (dependencias)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Trivy fs scan (reporte completo -> SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-fs.sarif
+          exit-code: "0"
+
+      - name: Upload SARIF (fs)
+        uses: github/codeql-action/upload-sarif@5595ccaf912efad79be6eef63a5619ff05969be3 # v4
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+      - name: Trivy fs scan (bloquea con CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+  trivy-config:
+    name: Trivy - Config (Dockerfile)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Trivy config scan (reporte completo -> SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: sarif
+          output: trivy-config.sarif
+          exit-code: "0"
+
+      - name: Upload SARIF (config)
+        uses: github/codeql-action/upload-sarif@5595ccaf912efad79be6eef63a5619ff05969be3 # v4
+        with:
+          sarif_file: trivy-config.sarif
+          category: trivy-config
+
+      - name: Trivy config scan (bloquea con CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+  trivy-image:
+    name: Trivy - Image (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Build local solo para escaneo: ARGs de NEXT_PUBLIC_* quedan vacíos
+      # (no afecta la detección de vulnerabilidades de SO/paquetes de la imagen).
+      - name: Build imagen (solo para escaneo)
+        run: docker build -t sitio-tecmilenio-frontend:ci .
+
+      - name: Trivy image scan (reporte completo -> SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: sitio-tecmilenio-frontend:ci
+          format: sarif
+          output: trivy-image.sarif
+          exit-code: "0"
+
+      - name: Upload SARIF (image)
+        uses: github/codeql-action/upload-sarif@5595ccaf912efad79be6eef63a5619ff05969be3 # v4
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+
+      - name: Trivy image scan (bloquea con CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: sitio-tecmilenio-frontend:ci
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"

@@ -1,0 +1,24 @@
+# Sin este archivo, `COPY . .` en la etapa builder pisa el node_modules recién
+# instalado por `npm ci` (copiado antes desde la etapa deps) con lo que sea que
+# haya en el disco local de quien construye la imagen — potencialmente con
+# binarios nativos de otra plataforma (macOS/arm64) o simplemente desactualizado.
+node_modules/
+
+# Build artifacts locales: la etapa builder siempre corre `npm run build`
+# desde cero; un .next/ preexistente en el disco local no debe interferir.
+.next/
+out/
+
+# Control de versiones y entornos locales: innecesarios en la imagen y
+# aumentan el contexto de build sin motivo.
+.git/
+.vscode/
+.idea/
+
+# Scripts del esquema de deploy anterior (PM2), no aplican al build Docker.
+scripts/
+
+# Documentación y archivos de entorno local.
+README.md
+.env
+.env*.local

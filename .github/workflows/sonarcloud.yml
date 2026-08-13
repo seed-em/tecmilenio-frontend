@@ -1,0 +1,48 @@
+name: SonarQube Cloud Analysis
+
+# Integración nativa de GitHub con SonarQube Cloud (organization "ti-tecmilenio-oficial",
+# project key = nombre del repo: "sitio-tecmilenio-frontend"), independiente del
+# análisis self-hosted existente en .gitlab-ci.yml (sonar.seedcloud.net) que sigue
+# usando sonar-project.properties tal cual estaba.
+#
+# Toda la configuración de este análisis va como args directos abajo (sin
+# depender de sonar-project.properties) para no interferir con esa configuración
+# ya existente del self-hosted.
+#
+# Requiere el secret de repo/organización SONAR_TOKEN (Settings > Secrets and
+# variables > Actions), generado desde SonarQube Cloud (My Account > Security).
+on:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  sonarqube:
+    name: SonarQube Cloud Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # fetch-depth 0 requerido por el scanner para blame/histórico correcto
+          fetch-depth: 0
+
+      - name: SonarQube Cloud Scan
+        uses: SonarSource/sonarqube-scan-action@22918119ff8e1ca75a623e15c8296b6ea4fbe28f # v8.2.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=ti-tecmilenio-oficial
+            -Dsonar.projectKey=sitio-tecmilenio-frontend
+            "-Dsonar.projectName=Tecmilenio Frontend"
+            -Dsonar.sources=.
+            -Dsonar.exclusions=**/node_modules/**,**/.next/**,**/out/**,**/build/**,**/public/**,**/docs/**,**/*.md,**/pnpm-lock.yaml,**/package-lock.json
+            -Dsonar.sourceEncoding=UTF-8

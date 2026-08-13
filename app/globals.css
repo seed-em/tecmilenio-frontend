@@ -1,0 +1,626 @@
+@import "tailwindcss";
+
+/* Configuración de colores para Tailwind CSS v4 */
+@theme {
+  /* Colores Principales - Verde Master Dark */
+  --color-verde-master-dark-900: #000f0d;
+  --color-verde-master-dark-800: #001312;
+  --color-verde-master-dark-700: #001917;
+  --color-verde-master-dark-600: #00201d;
+  --color-verde-master-dark-500: #002320;
+  --color-verde-master-dark-400: #334f4d;
+  --color-verde-master-dark-300: #546c6a;
+  --color-verde-master-dark-200: #8a9a98;
+  --color-verde-master-dark-100: #b0bbba;
+  --color-verde-master-dark-50: #e6e9e9;
+
+  /* Colores Principales - Verde Master Medium */
+  --color-verde-master-medium-900: #002320;
+  --color-verde-master-medium-800: #002e2a;
+  --color-verde-master-medium-700: #003b36;
+  --color-verde-master-medium-600: #004c45;
+  --color-verde-master-medium-500: #00534c;
+  --color-verde-master-medium-400: #337570;
+  --color-verde-master-medium-300: #548c87;
+  --color-verde-master-medium-200: #8ab0ad;
+  --color-verde-master-medium-100: #b0cac8;
+  --color-verde-master-medium-50: #e6eeed;
+
+  /* Colores Principales - Verde Master Bright */
+  --color-verde-master-bright-900: #006b36;
+  --color-verde-master-bright-800: #008c47;
+  --color-verde-master-bright-700: #00b55c;
+  --color-verde-master-bright-600: #00e875;
+  --color-verde-master-bright-500: #00ff81;
+  --color-verde-master-bright-400: #33ff9a;
+  --color-verde-master-bright-300: #54ffab;
+  --color-verde-master-bright-200: #8affc5;
+  --color-verde-master-bright-100: #b0ffd8;
+  --color-verde-master-bright-50: #e6fff2;
+
+  /* Colores Principales - Almost Black */
+  --color-almost-black-900: #040508;
+  --color-almost-black-800: #05070b;
+  --color-almost-black-700: #06090e;
+  --color-almost-black-600: #080c12;
+  --color-almost-black-500: #090d14;
+  --color-almost-black-400: #3a3d43;
+  --color-almost-black-300: #5a5d62;
+  --color-almost-black-200: #8e9093;
+  --color-almost-black-100: #b3b4b6;
+  --color-almost-black-50: #e6e7e8;
+
+  /* Colores Principales - Tonos Grises */
+  --color-tono-grises-900: #37383a;
+  --color-tono-grises-800: #494a4b;
+  --color-tono-grises-700: #5e5f61;
+  --color-tono-grises-600: #787a7d;
+  --color-tono-grises-500: #848689;
+  --color-tono-grises-400: #9d9ea1;
+  --color-tono-grises-300: #adaeb0;
+  --color-tono-grises-200: #c6c7c9;
+  --color-tono-grises-100: #d9d9da;
+  --color-tono-grises-50: #f3f3f3;
+
+  /* Colores de Segmento - Naranja Preparatoria */
+  --color-naranja-preparatoria-900: #6b3b1e;
+  --color-naranja-preparatoria-800: #8c4d27;
+  --color-naranja-preparatoria-700: #b56332;
+  --color-naranja-preparatoria-600: #e87f41;
+  --color-naranja-preparatoria-500: #ff8c47;
+  --color-naranja-preparatoria-400: #ffa36c;
+  --color-naranja-preparatoria-300: #ffb284;
+  --color-naranja-preparatoria-200: #ffcaaa;
+  --color-naranja-preparatoria-100: #ffdbc6;
+  --color-naranja-preparatoria-50: #fff4ed;
+
+  /* Colores de Segmento - Verde Profesional */
+  --color-verde-profesional-900: #456038;
+  --color-verde-profesional-800: #5b7d4a;
+  --color-verde-profesional-700: #75a25f;
+  --color-verde-profesional-600: #96cf7a;
+  --color-verde-profesional-500: #a5e486;
+  --color-verde-profesional-400: #b7e99e;
+  --color-verde-profesional-300: #c3edae;
+  --color-verde-profesional-200: #d6f3c7;
+  --color-verde-profesional-100: #e3f7d9;
+  --color-verde-profesional-50: #f6fcf3;
+
+  /* Colores de Segmento - Verde Posgrados */
+  --color-verde-posgrados-900: #17583c;
+  --color-verde-posgrados-800: #1e734f;
+  --color-verde-posgrados-700: #269466;
+  --color-verde-posgrados-600: #31be83;
+  --color-verde-posgrados-500: #36d190;
+  --color-verde-posgrados-400: #5edaa6;
+  --color-verde-posgrados-300: #78e0b5;
+  --color-verde-posgrados-200: #a3eacc;
+  --color-verde-posgrados-100: #c1f1dd;
+  --color-verde-posgrados-50: #ebfaf4;
+
+  /* Colores de Segmento - Azul Skilling Center */
+  --color-azul-skilling-center-900: #2e605d;
+  --color-azul-skilling-center-800: #3c7d7a;
+  --color-azul-skilling-center-700: #4da29e;
+  --color-azul-skilling-center-600: #63cfca;
+  --color-azul-skilling-center-500: #6de4de;
+  --color-azul-skilling-center-400: #8ae9e5;
+  --color-azul-skilling-center-300: #9dede9;
+  --color-azul-skilling-center-200: #bcf3f0;
+  --color-azul-skilling-center-100: #d2f7f5;
+  --color-azul-skilling-center-50: #f0fcfc;
+
+  /* Colores básicos */
+  --color-blanco: #ffffff;
+  --color-rojo-error-500: #be1919;
+
+  /* Font families */
+  --font-family-montserrat: var(--font-montserrat), sans-serif;
+  --font-family-mulish: var(--font-mulish), sans-serif;
+
+  /* Custom spacing */
+  --spacing-4_5: 1.125rem;
+  --spacing-13: 3.25rem;
+  --spacing-15: 3.75rem;
+  --spacing-17: 4.25rem;
+  --spacing-18: 4.5rem;
+  --spacing-22: 5.5rem;
+  --spacing-26: 6.5rem;
+  --spacing-30: 7.5rem;
+}
+
+:root {
+  /* Variables del tema */
+  --background: #ffffff;
+  --foreground: #090d14;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* Montserrat debe ser la fuente por defecto */
+  font-family: var(--font-montserrat), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.text-huge {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 32px;
+  line-height: 2;
+}
+
+.text-big {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 24px;
+  line-height: 2;
+}
+
+/* Jerarquía Tipográfica Desktop */
+h1 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h2 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h3 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h4 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h5 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h6 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+p > span.text-small span {
+  font-family: 'Mulish', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+/* Jerarquía Tipográfica Mobile */
+@media (max-width: 768px) {
+  body {
+    font-size: 16px;
+  }
+
+  h1 {
+    font-size: 38px;
+  }
+
+  h2 {
+    font-size: 36px;
+  }
+
+  h3 {
+    font-size: 32px;
+  }
+
+  h4 {
+    font-size: 28px;
+  }
+
+  h5 {
+    font-size: 24px;
+  }
+
+  h6 {
+    font-size: 20px;
+  }
+
+  .text-huge {
+    font-size: 24px;
+  }
+
+  .text-big {
+    font-size: 20px;
+  }
+
+  p > span.text-small span {
+    font-size: 14px;
+  }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+.animate-fadeOut {
+  animation: fadeOut 0.6s ease-in-out;
+}
+
+/* Animación de expansión para el buscador */
+@keyframes expandSearch {
+  from {
+    width: 40px;
+    opacity: 0;
+  }
+  to {
+    width: 200px;
+    opacity: 1;
+  }
+}
+
+@keyframes collapseSearch {
+  from {
+    width: 200px;
+    opacity: 1;
+  }
+  to {
+    width: 40px;
+    opacity: 0;
+  }
+}
+
+.animate-expandSearch {
+  animation: expandSearch 0.3s ease-out forwards;
+}
+
+.animate-collapseSearch {
+  animation: collapseSearch 0.3s ease-out forwards;
+}
+
+/* Animación de acordeón para paneles móviles */
+@keyframes mobileSlideDown {
+  0% {
+    max-height: 0;
+    opacity: 0;
+  }
+  100% {
+    max-height: 1200px;
+    opacity: 1;
+  }
+}
+
+@keyframes mobileSlideUp {
+  0% {
+    max-height: 1200px;
+    opacity: 1;
+  }
+  100% {
+    max-height: 0;
+    opacity: 0;
+  }
+}
+
+.animate-mobileSlideDown {
+  animation: mobileSlideDown 0.5s linear forwards;
+}
+
+.animate-mobileSlideUp {
+  animation: mobileSlideUp 0.5s linear forwards;
+}
+
+/* Ocultar barra de scroll */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
+}
+
+/* Cursor para drag-to-scroll */
+.drag-scroll {
+  cursor: grab;
+  user-select: none;
+}
+
+.drag-scroll:active {
+  cursor: grabbing;
+}
+
+/* Scroll fade indicators - Gradientes en los extremos cuando hay overflow */
+.scroll-fade-container {
+  position: relative;
+}
+
+.scroll-fade-left,
+.scroll-fade-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 160px;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .scroll-fade-left,
+  .scroll-fade-right {
+    width: 80px;
+  }
+}
+
+.scroll-fade-left,
+.scroll-fade-right {
+  display: block;
+}
+
+.scroll-fade-left {
+  left: 0;
+}
+
+.scroll-fade-right {
+  right: 0;
+}
+
+/* Gradientes blancos */
+.scroll-fade-left.white {
+  background: linear-gradient(to right, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.scroll-fade-right.white {
+  background: linear-gradient(to left, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* Gradientes verdes */
+.scroll-fade-left.green {
+  background: linear-gradient(to right, rgba(0, 83, 76, 1) 0%, rgba(0, 83, 76, 0) 100%);
+}
+
+.scroll-fade-right.green {
+  background: linear-gradient(to left, rgba(0, 83, 76, 1) 0%, rgba(0, 83, 76, 0) 100%);
+}
+
+/* Mostrar cuando hay scroll (solo en desktop) */
+.scroll-fade-left.show,
+.scroll-fade-right.show {
+  opacity: 1;
+}
+
+@utility max-w-content {
+  max-width: 1920px;
+}
+
+/* Skeleton shimmer (barrido horizontal entre grises E6E7E8 y B3B4B6) */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-almost-black-50) 0%,
+    var(--color-almost-black-100) 50%,
+    var(--color-almost-black-50) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 4s linear infinite;
+}
+
+.prose ul {
+  list-style-type: disc;
+  list-style-position: outside;
+  padding-left: 1.25rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose ol {
+  list-style-type: decimal;
+  list-style-position: outside;
+  padding-left: 1.25rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose li {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.prose ul ul,
+.prose ul ol,
+.prose ol ul,
+.prose ol ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.tecmi-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+ .prose .tecmi-table-wrap {
+   width: 100%;
+ }
+
+.tecmi-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 2px solid rgba(0, 35, 32, 1);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  table-layout: fixed;
+}
+
+ .prose table,
+ .prose table.table {
+   width: max-content;
+   min-width: 100%;
+   border-collapse: separate;
+   border-spacing: 0;
+   border: 2px solid rgba(0, 35, 32, 1);
+   border-radius: 12px;
+   overflow: hidden;
+   background: #ffffff;
+   table-layout: fixed;
+ }
+
+.tecmi-table td,
+.tecmi-table th {
+  border-bottom: 1px solid rgba(0, 35, 32, 1);
+  padding: 12px 14px;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 220px;
+  max-width: 280px;
+}
+
+ .prose table td *,
+ .prose table th * {
+   white-space: normal !important;
+   overflow-wrap: anywhere !important;
+   word-break: break-word !important;
+ }
+
+ .prose table td,
+ .prose table th {
+   border-bottom: 1px solid rgba(0, 35, 32, 1);
+   padding: 12px 14px;
+   vertical-align: top;
+   white-space: normal;
+   overflow-wrap: anywhere;
+   word-break: break-word;
+   min-width: 220px;
+   max-width: 280px;
+ }
+
+.tecmi-table tr:last-child td,
+.tecmi-table tr:last-child th {
+  border-bottom: 0;
+}
+
+ .prose table tr:last-child td,
+ .prose table tr:last-child th {
+   border-bottom: 0;
+ }
+
+.tecmi-table td:last-child,
+.tecmi-table th:last-child {
+  border-right: 0;
+}
+
+ .prose table td:last-child,
+ .prose table th:last-child {
+   border-right: 0;
+ }
+
+.tecmi-table th,
+.tecmi-table tr:first-child td {
+  font-weight: 800;
+  background: rgba(0, 35, 32, 1);
+  color: #fff;
+  text-align: center;
+}
+
+ .prose table th,
+ .prose table tr:first-child td {
+   font-weight: 800;
+   background: rgba(0, 35, 32, 1);
+   color: #fff;
+   text-align: center;
+ }
+
+div#hubspot-messages-iframe-container {
+  display: none !important;
+  bottom: 100px !important;
+}
+
+html[data-hubspot-chat-open="1"] div#hubspot-messages-iframe-container {
+  display: block !important;
+  bottom: 0 !important;
+  right: 2% !important;
+}
+
+div#hs-web-interactives-floating-container {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  div#hubspot-messages-iframe-container {
+    bottom: 0 !important;
+    top: auto !important;
+    left: 0 !important;
+    right: auto !important;
+  }
+
+  html[data-floating-contact-open="1"] div#hubspot-messages-iframe-container {
+    z-index: -1 !important;
+  }
+}
+
+.tecmi-link a,
+a.tecmi-link {
+  @apply transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+}
+
+.tecmi-link-light a,
+a.tecmi-link-light {
+  @apply text-verde-master-dark-500 hover:text-verde-master-medium-500 focus-visible:ring-verde-master-dark-500 focus-visible:ring-offset-white underline;
+}
+
+.tecmi-link-dark a,
+a.tecmi-link-dark {
+  @apply text-white hover:text-verde-master-bright-500 focus-visible:ring-white focus-visible:ring-offset-verde-master-dark-500 underline;
+}
+
+.tecmi-accordion-desc [style*="font-size"],
+.tecmi-accordion-desc [style*="font-size" i] {
+  font-size: inherit !important;
+}
